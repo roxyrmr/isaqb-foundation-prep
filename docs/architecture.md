@@ -50,7 +50,7 @@ The system is a **fully static, browser-based SPA**. All exam logic runs client-
 | iSAQB (indirect) | Source of the 37 official mock exam questions (static, bundled) |
 
 ### Key Constraints
-- No user login, no server-side state — everything lives in `localStorage`
+- No user login, no server-side state — attempts live in `sessionStorage` (cleared when the tab closes), language preference lives in `localStorage`
 - Must run as a static site (GitHub Pages constraint)
 - Questions are bundled at build time — no runtime API calls to fetch questions
 
@@ -89,10 +89,12 @@ The system is a **fully static, browser-based SPA**. All exam logic runs client-
 │         ┌────────────────┼────────────────┐                 │
 │         │                │                │                 │
 │  ┌──────▼──────┐  ┌──────▼──────┐  ┌─────▼──────┐         │
-│  │ LangContext │  │  localStorage│  │questions   │         │
+│  │ LangContext │  │sessionStorage│  │questions   │         │
 │  │  (DE/EN)   │  │  (attempts,  │  │  .json     │         │
-│  │  i18n.ts   │  │   lang pref) │  │ (287 Qs)   │         │
-│  └─────────────┘  └─────────────┘  └────────────┘         │
+│  │  i18n.ts   │  │   per tab)   │  │ (287 Qs)   │         │
+│  │localStorage│  └─────────────┘  └────────────┘         │
+│  │ (lang pref)│                                            │
+│  └─────────────┘                                           │
 │                                                             │
 │  ┌──────────────────┐  ┌──────────────────────────────┐    │
 │  │  PickQuestion    │  │  CategoryQuestion             │    │
@@ -133,7 +135,8 @@ The system is a **fully static, browser-based SPA**. All exam logic runs client-
 | Asset | Description |
 |---|---|
 | `public/questions.json` | 287 questions. Each has `id`, `type` (`pick`\|`category`), `chapter_lg`, `text` (DE), `text_en` (EN), `choices[]`, `correct_count`, `explanation`. |
-| `localStorage` | Stores serialised `Attempt` objects (questions, answers, scores, timestamps) and `isaqb-lang` preference. No server involved. |
+| `sessionStorage` | Stores serialised `Attempt` objects (questions, answers, scores, timestamps), keyed per attempt. Per-tab — cleared when the tab closes; not shared across tabs. No server involved. |
+| `localStorage` | Stores only the `isaqb-lang` preference. |
 
 ---
 
@@ -142,7 +145,7 @@ The system is a **fully static, browser-based SPA**. All exam logic runs client-
 ### 3.1 Exam Mode — Happy Path
 
 ```
-User          Browser / React        engine.ts          localStorage
+User          Browser / React        engine.ts          sessionStorage
  │                  │                    │                    │
  │  open app        │                    │                    │
  │─────────────────►│  fetch questions   │                    │
