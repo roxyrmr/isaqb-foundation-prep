@@ -2,8 +2,6 @@
 # Admin endpoints for question CRUD — only useful when running the backend locally.
 # To add/edit questions for the static site, edit bundled_questions.py and run `make generate`.
 
-import uuid
-from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session

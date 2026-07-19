@@ -1,10 +1,10 @@
 from fastapi import APIRouter, Depends, Query
-from sqlalchemy.orm import Session
 from sqlalchemy import func
+from sqlalchemy.orm import Session
 
 from ..database import get_db
-from ..models import Chapter, Choice, Question
-from ..schemas import ChapterOut, QuestionOut, ChoiceOut
+from ..models import Chapter, Question
+from ..schemas import ChapterOut, ChoiceOut, QuestionOut
 from .constants import CPSA_F_WEIGHTS, EXAM_DEFAULT_COUNT, EXAM_MAX_COUNT, EXAM_MIN_COUNT
 
 router = APIRouter(prefix="/questions", tags=["questions"])
