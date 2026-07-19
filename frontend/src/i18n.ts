@@ -57,6 +57,10 @@ const strings = {
   qReview:           { de: "Fragenübersicht",       en: "Question Review" },
   retakeSame:        { de: "Gleiche Fragen wiederholen", en: "Retake Same Questions" },
   newSession:        { de: "Neue Sitzung",          en: "New Session" },
+
+  // attempt not found
+  attemptNotFound:   { de: "Diese Sitzung ist nicht mehr verfügbar. Sitzungsdaten werden nur in diesem Tab gespeichert und gehen beim Schließen verloren.", en: "This session is no longer available. Session data is only stored in this tab and is lost when it's closed." },
+  backToStart:       { de: "Zurück zum Start",      en: "Back to Start" },
 } as const;
 
 export type TKey = keyof typeof strings;

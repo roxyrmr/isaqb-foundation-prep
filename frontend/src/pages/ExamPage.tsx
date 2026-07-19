@@ -17,6 +17,7 @@ export function ExamPage() {
   const isStudy = mode === "study";
 
   const [attempt, setAttempt] = useState<Attempt | null>(null);
+  const [notFound, setNotFound] = useState(false);
   const [index, setIndex] = useState(0);
   const [pickSelected, setPickSelected] = useState<number[]>([]);
   const [catSelected, setCatSelected] = useState<Record<string, string>>({});
@@ -31,9 +32,9 @@ export function ExamPage() {
   useEffect(() => {
     if (!attemptId) return;
     const a = loadAttempt(attemptId);
-    if (!a) { navigate("/"); return; }
+    if (!a) { setNotFound(true); return; }
     setAttempt(a);
-  }, [attemptId, navigate]);
+  }, [attemptId]);
 
   useEffect(() => {
     setPickSelected([]);
@@ -81,6 +82,20 @@ export function ExamPage() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [index, total, isStudy, answered]);
+
+  if (notFound) {
+    return (
+      <div className="max-w-[560px] mx-auto px-4 pt-24 text-center flex flex-col items-center gap-4">
+        <p className="text-sm text-red-600 bg-red-50 rounded-xl px-4 py-3">{t("attemptNotFound", lang)}</p>
+        <button
+          onClick={() => navigate("/")}
+          className="px-6 py-2.5 bg-indigo-600 text-white rounded-xl font-bold hover:bg-indigo-700 transition-colors"
+        >
+          {t("backToStart", lang)}
+        </button>
+      </div>
+    );
+  }
 
   if (!attempt) return <div className="text-center py-24 text-slate-400">Loading…</div>;
 
