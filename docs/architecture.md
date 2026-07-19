@@ -34,11 +34,17 @@ The system is a **fully static, browser-based SPA**. All exam logic runs client-
                         └─────────────────────────────────┘
 
                         ┌─────────────────────────────────┐
-                        │   FastAPI Backend  (optional)    │
-                        │  question admin only · not       │
-                        │  required for exam functionality │
+                        │   FastAPI Backend  (dormant)     │
+                        │  admin CRUD + a full parallel     │
+                        │  exam/scoring API · not called   │
+                        │  by production — kept for a       │
+                        │  possible future server-backed    │
+                        │  deployment (attempt history,     │
+                        │  cross-device continuity)         │
                         └─────────────────────────────────┘
 ```
+
+> **Note:** the backend's exam API uses a 75% pass threshold (`exam.py`); the live frontend uses 60% (`ResultsPage.tsx`). Harmless today since the backend isn't wired up, but reconcile before ever activating it.
 
 ### External Actors
 
@@ -52,6 +58,7 @@ The system is a **fully static, browser-based SPA**. All exam logic runs client-
 ### Key Constraints
 - No user login, no server-side state — attempts live in `sessionStorage` (cleared when the tab closes), language preference lives in `localStorage`
 - Must run as a static site (GitHub Pages constraint)
+- Uses `HashRouter` (`#/exam/:id`, `#/results/:id`) — avoids needing server-side rewrite rules for deep links on GitHub Pages, at the cost of shareable/bookmarkable URLs (see 3.5)
 - Questions are bundled at build time — no runtime API calls to fetch questions
 
 ---
@@ -126,7 +133,7 @@ The system is a **fully static, browser-based SPA**. All exam logic runs client-
 
 | Module | Responsibility |
 |---|---|
-| `engine.ts` | Single source of truth for data and logic. Fetches and caches `questions.json`, applies chapter-weighted sampling for exam mode, scores `pick` and `category` answers (partial credit), persists attempts to `localStorage`. |
+| `engine.ts` | Single source of truth for data and logic. Fetches and caches `questions.json`, applies chapter-weighted sampling for exam mode, scores `pick` and `category` answers (partial credit), persists attempts to `sessionStorage`. |
 | `i18n.ts` | Holds all DE/EN string pairs. Exports `t(key, lang)`, `tSelectN(n, lang)`, `tPartial(right, wrong, lang)`, `tIncorrect(right, wrong, lang)`. No runtime dependency — pure lookup. |
 | `LangContext` | React context that holds the active language (`"de"` \| `"en"`), persists to `localStorage` under key `isaqb-lang`, exposes `toggle()`. Default: `"en"`. |
 
@@ -245,9 +252,44 @@ for each choice:
 max_score = choices.length
 ```
 
+### 3.5 Attempt Not Found
+
+Since attempts live in `sessionStorage` (per-tab, cleared on close), visiting `#/exam/:id`
+or `#/results/:id` for an attempt that isn't in the current tab's storage — a closed tab,
+a bookmarked/shared link, a fresh session — no longer silently redirects to `/`.
+
+```
+ExamPage / ResultsPage mounts
+    │
+    └── loadAttempt(id)
+            │
+            ├── found    → render page as normal
+            └── not found → show "session no longer available" message
+                             + "Back to Start" button → navigate to "/"
+```
+
 ---
 
 ## 4. Deployment Pipeline
+
+### 4.1 Content Generation (local, manual — not part of CI)
+
+```
+backend/app/seeds/bundled_questions.py   (Python — source of truth)
+       │
+       ▼
+   make generate
+       │
+       ▼
+frontend/public/questions.json   (committed to git)
+```
+
+> **Gap:** CI (below) builds whatever `questions.json` is already committed — it never
+> re-runs `make generate`. If someone edits `bundled_questions.py` and forgets to run
+> `make generate` + commit the regenerated JSON, the deployed site silently serves
+> stale question content with no check to catch it.
+
+### 4.2 CI/CD
 
 ```
 git push → main
