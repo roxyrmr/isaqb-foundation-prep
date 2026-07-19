@@ -31,7 +31,12 @@ class Question(Base):
     is_manual = Column(Boolean, default=False)
 
     chapter = relationship("Chapter", back_populates="questions")
-    choices = relationship("Choice", back_populates="question", cascade="all, delete-orphan", order_by="Choice.display_order")
+    choices = relationship(
+        "Choice",
+        back_populates="question",
+        cascade="all, delete-orphan",
+        order_by="Choice.display_order",
+    )
 
 
 class Choice(Base):

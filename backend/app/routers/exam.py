@@ -286,7 +286,9 @@ def _build_results(attempt: Attempt, db: Session, lang: str = "de") -> ExamResul
         if q is None:
             continue
 
-        chapter = db.query(Chapter).filter(Chapter.id == q.chapter_id).first() if q.chapter_id else None
+        chapter = (
+            db.query(Chapter).filter(Chapter.id == q.chapter_id).first() if q.chapter_id else None
+        )
         ans = answers.get(qid)
 
         if ans:
@@ -350,7 +352,10 @@ def _build_results(attempt: Attempt, db: Session, lang: str = "de") -> ExamResul
 
     percentage = (total_score / max_total * 100) if max_total > 0 else 0.0
     chapter_breakdown = [
-        {**v, "percentage": round(v["score"] / v["max_score"] * 100, 1) if v["max_score"] > 0 else 0}
+        {
+            **v,
+            "percentage": round(v["score"] / v["max_score"] * 100, 1) if v["max_score"] > 0 else 0,
+        }
         for v in chapter_scores.values()
     ]
 

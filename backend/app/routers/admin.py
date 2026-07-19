@@ -92,7 +92,9 @@ def update_question(
 
 
 @router.post("/chapters")
-def create_chapter(name: str, learning_goal_code: str, description: str = "", db: Session = Depends(get_db)):
+def create_chapter(
+    name: str, learning_goal_code: str, description: str = "", db: Session = Depends(get_db)
+):
     existing = db.query(Chapter).filter(Chapter.learning_goal_code == learning_goal_code).first()
     if existing:
         raise HTTPException(409, "Chapter with this LG code already exists")

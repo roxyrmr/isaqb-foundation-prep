@@ -171,7 +171,9 @@ def parse_pick_question(
             opt_text = _first_text(opt, "text")
             opt_text_en = _second_text(opt, "text")
             opt_expl_el = opt.find(_tag("explanation"))
-            opt_expl = opt_expl_el.text.strip() if opt_expl_el is not None and opt_expl_el.text else None
+            opt_expl = (
+                opt_expl_el.text.strip() if opt_expl_el is not None and opt_expl_el.text else None
+            )
             if opt_text:
                 choices.append(Choice(
                     question_id=qid,
