@@ -8,27 +8,26 @@
 
 import random
 import uuid
-from datetime import datetime, timezone
-from typing import Optional
+from datetime import UTC, datetime
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from ..database import get_db
-from ..models import Answer, Attempt, Chapter, Choice, Question
+from ..models import Answer, Attempt, Chapter, Question
 from ..schemas import (
     AnswerFeedback,
+    ChoiceOut,
     ExamResults,
     QuestionOut,
     QuestionResult,
     StartExamRequest,
     StartExamResponse,
     SubmitAnswerRequest,
-    ChoiceOut,
 )
 from ..services.scoring import score_category_question, score_pick_question
 from ..services.shuffle import make_seed, shuffled
-from .constants import CPSA_F_WEIGHTS, EXAM_DEFAULT_COUNT, EXAM_MAX_COUNT, EXAM_MIN_COUNT
+from .constants import CPSA_F_WEIGHTS, EXAM_MAX_COUNT, EXAM_MIN_COUNT
 from .questions import _question_out, _resolve_label, _resolve_text
 
 router = APIRouter(prefix="/exam", tags=["exam"])
@@ -70,7 +69,7 @@ def start_exam(req: StartExamRequest, db: Session = Depends(get_db)):
 
     attempt = Attempt(
         id=attempt_id,
-        started_at=datetime.now(timezone.utc),
+        started_at=datetime.now(UTC),
         mode=req.mode,
         config={
             "chapter_ids": req.chapter_ids,
@@ -156,7 +155,7 @@ def submit_answer(
     db.commit()
 
     reveal = attempt.mode == "study"
-    choices_out: Optional[list[ChoiceOut]] = None
+    choices_out: list[ChoiceOut] | None = None
     if reveal:
         choices_out = [
             ChoiceOut(
@@ -189,7 +188,7 @@ def finish_exam(
 ):
     attempt = _get_attempt(attempt_id, db)
     if attempt.finished_at is None:
-        attempt.finished_at = datetime.now(timezone.utc)
+        attempt.finished_at = datetime.now(UTC)
         db.commit()
     return _build_results(attempt, db, lang=lang)
 
@@ -287,7 +286,9 @@ def _build_results(attempt: Attempt, db: Session, lang: str = "de") -> ExamResul
         if q is None:
             continue
 
-        chapter = db.query(Chapter).filter(Chapter.id == q.chapter_id).first() if q.chapter_id else None
+        chapter = (
+            db.query(Chapter).filter(Chapter.id == q.chapter_id).first() if q.chapter_id else None
+        )
         ans = answers.get(qid)
 
         if ans:
@@ -351,7 +352,10 @@ def _build_results(attempt: Attempt, db: Session, lang: str = "de") -> ExamResul
 
     percentage = (total_score / max_total * 100) if max_total > 0 else 0.0
     chapter_breakdown = [
-        {**v, "percentage": round(v["score"] / v["max_score"] * 100, 1) if v["max_score"] > 0 else 0}
+        {
+            **v,
+            "percentage": round(v["score"] / v["max_score"] * 100, 1) if v["max_score"] > 0 else 0,
+        }
         for v in chapter_scores.values()
     ]
 

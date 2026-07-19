@@ -2,8 +2,6 @@
 # Admin endpoints for question CRUD — only useful when running the backend locally.
 # To add/edit questions for the static site, edit bundled_questions.py and run `make generate`.
 
-import uuid
-from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
@@ -94,7 +92,9 @@ def update_question(
 
 
 @router.post("/chapters")
-def create_chapter(name: str, learning_goal_code: str, description: str = "", db: Session = Depends(get_db)):
+def create_chapter(
+    name: str, learning_goal_code: str, description: str = "", db: Session = Depends(get_db)
+):
     existing = db.query(Chapter).filter(Chapter.learning_goal_code == learning_goal_code).first()
     if existing:
         raise HTTPException(409, "Chapter with this LG code already exists")

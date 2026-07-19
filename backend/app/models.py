@@ -1,5 +1,6 @@
-from sqlalchemy import Boolean, Column, DateTime, Float, ForeignKey, Integer, JSON, String, Text
+from sqlalchemy import JSON, Boolean, Column, DateTime, Float, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import relationship
+
 from .database import Base
 
 
@@ -30,7 +31,12 @@ class Question(Base):
     is_manual = Column(Boolean, default=False)
 
     chapter = relationship("Chapter", back_populates="questions")
-    choices = relationship("Choice", back_populates="question", cascade="all, delete-orphan", order_by="Choice.display_order")
+    choices = relationship(
+        "Choice",
+        back_populates="question",
+        cascade="all, delete-orphan",
+        order_by="Choice.display_order",
+    )
 
 
 class Choice(Base):

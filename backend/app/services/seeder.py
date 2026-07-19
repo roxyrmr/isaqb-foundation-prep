@@ -36,7 +36,6 @@ Category question (one file = one root <categoryQuestion> element):
 """
 
 import xml.etree.ElementTree as ET
-from typing import Optional
 
 import httpx
 from sqlalchemy.orm import Session
@@ -94,7 +93,7 @@ def _first_text(elem: ET.Element, local: str) -> str:
     return texts[0] if texts else ""
 
 
-def _second_text(elem: ET.Element, local: str) -> Optional[str]:
+def _second_text(elem: ET.Element, local: str) -> str | None:
     """Return English (index 1) text, or None if not present."""
     texts = _all_texts(elem, local)
     return texts[1] if len(texts) > 1 else None
@@ -140,7 +139,7 @@ def ensure_chapters(db: Session) -> dict[str, int]:
 
 def parse_pick_question(
     root: ET.Element, source_file: str, chapter_map: dict[str, int]
-) -> Optional[tuple[Question, list[Choice]]]:
+) -> tuple[Question, list[Choice]] | None:
     qid = root.get("id", "").strip()
     text = _stem_text(root)
     if not qid or not text:
@@ -172,7 +171,9 @@ def parse_pick_question(
             opt_text = _first_text(opt, "text")
             opt_text_en = _second_text(opt, "text")
             opt_expl_el = opt.find(_tag("explanation"))
-            opt_expl = opt_expl_el.text.strip() if opt_expl_el is not None and opt_expl_el.text else None
+            opt_expl = (
+                opt_expl_el.text.strip() if opt_expl_el is not None and opt_expl_el.text else None
+            )
             if opt_text:
                 choices.append(Choice(
                     question_id=qid,
@@ -190,7 +191,7 @@ def parse_pick_question(
 
 def parse_category_question(
     root: ET.Element, source_file: str, chapter_map: dict[str, int]
-) -> Optional[tuple[Question, list[Choice]]]:
+) -> tuple[Question, list[Choice]] | None:
     qid = root.get("id", "").strip()
     text = _stem_text(root)
     if not qid or not text:
