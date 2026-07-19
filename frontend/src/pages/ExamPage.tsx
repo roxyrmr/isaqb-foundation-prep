@@ -4,7 +4,7 @@ import { CategoryQuestion } from "../components/CategoryQuestion";
 import { PickQuestion } from "../components/PickQuestion";
 import { useLang } from "../context/LangContext";
 import { type Answer, type Attempt, type Question, loadAttempt, saveAttempt, scoreAnswer } from "../engine";
-import { t, tPartial, tIncorrect, tSelectN } from "../i18n";
+import { t, tPartial, tIncorrect } from "../i18n";
 
 export function ExamPage() {
   const { attemptId } = useParams<{ attemptId: string }>();
